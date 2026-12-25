@@ -17,3 +17,13 @@ variable "subnet_prefixes" {
     data = string
   })
 }
+
+variable "deploy_data" {
+  type    = bool
+  default = false
+}
+
+variable "suffix" {
+  type    = string
+  default = ""
+}
