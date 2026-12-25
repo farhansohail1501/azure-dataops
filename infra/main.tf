@@ -24,3 +24,12 @@ module "network" {
   address_space       = var.address_space
   subnet_prefixes     = var.subnet_prefixes
 }
+
+module "data" {
+  count               = var.deploy_data ? 1 : 0
+  source              = "./modules/data"
+  env                 = var.env
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = data.azurerm_resource_group.rg.location
+  suffix              = var.suffix
+}

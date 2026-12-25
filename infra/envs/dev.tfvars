@@ -7,3 +7,6 @@ subnet_prefixes = {
   db   = "10.0.2.0/24"
   data = "10.0.3.0/24"
 }
+
+deploy_data = true
+suffix      = "fs01"
