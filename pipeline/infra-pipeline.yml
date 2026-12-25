@@ -1,14 +1,18 @@
 trigger:
   branches:
-    include: [main]
+    include:
+      - main
   paths:
-    include: [infra/*]
+    include:
+      - infra/*
 
 pr:
   branches:
-    include: [main]
+    include:
+      - main
   paths:
-    include: [infra/*]
+    include:
+      - infra/*
 
 pool:
   vmImage: ubuntu-latest
@@ -17,43 +21,19 @@ variables:
   serviceConnection: az-dataops
 
 stages:
-- stage: Plan
-  jobs:
-  - job: Plan
-    steps:
-    - task: AzureCLI@2
-      displayName: fmt, init, validate, plan
-      inputs:
-        azureSubscription: $(serviceConnection)
-        scriptType: bash
-        scriptLocation: inlineScript
-        addSpnToEnvironment: true
-        workingDirectory: infra
-        inlineScript: |
-          set -e
-          export ARM_CLIENT_ID=$servicePrincipalId
-          export ARM_TENANT_ID=$tenantId
-          export ARM_OIDC_TOKEN=$idToken
-          export ARM_USE_OIDC=true
-          export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
-          terraform fmt -check
-          terraform init
-          terraform validate
-          terraform plan
+  - stage: Plan
+    jobs:
+      - job: Plan
+        steps:
+          - script: |
+              TF_VERSION=1.17.3
+              curl -fsSL https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip -o tf.zip
+              unzip -o tf.zip -d $(Agent.ToolsDirectory)/tf
+              echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/tf"
+            displayName: Install Terraform
 
-- stage: Apply
-  dependsOn: Plan
-  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
-  jobs:
-  - deployment: Apply
-    environment: dev
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - checkout: self
           - task: AzureCLI@2
-            displayName: terraform apply
+            displayName: fmt, init, validate, plan
             inputs:
               azureSubscription: $(serviceConnection)
               scriptType: bash
@@ -67,5 +47,44 @@ stages:
                 export ARM_OIDC_TOKEN=$idToken
                 export ARM_USE_OIDC=true
                 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+                terraform fmt -check
                 terraform init
-                terraform apply -auto-approve
+                terraform validate
+                terraform plan
+
+  - stage: Apply
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: Apply
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - script: |
+                    TF_VERSION=1.17.3
+                    curl -fsSL https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip -o tf.zip
+                    unzip -o tf.zip -d $(Agent.ToolsDirectory)/tf
+                    echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/tf"
+                  displayName: Install Terraform
+
+                - task: AzureCLI@2
+                  displayName: init and apply
+                  inputs:
+                    azureSubscription: $(serviceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    addSpnToEnvironment: true
+                    workingDirectory: infra
+                    inlineScript: |
+                      set -e
+                      export ARM_CLIENT_ID=$servicePrincipalId
+                      export ARM_TENANT_ID=$tenantId
+                      export ARM_OIDC_TOKEN=$idToken
+                      export ARM_USE_OIDC=true
+                      export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+                      terraform init
+                      terraform apply -auto-approve
