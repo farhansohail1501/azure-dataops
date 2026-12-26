@@ -13,9 +13,9 @@ def clean_bills(df):
           .withColumn("amount", F.col("amount").cast("double"))
           .withColumn(
               "bill_date",
-              F.coalesce(
-                  F.expr("try_to_date(bill_date, 'yyyy-MM-dd')"),
-                  F.expr("try_to_date(bill_date, 'MM/dd/yyyy')"),
+                F.coalesce(
+                  F.expr("to_date(try_to_timestamp(bill_date, 'yyyy-MM-dd'))"),
+                  F.expr("to_date(try_to_timestamp(bill_date, 'MM/dd/yyyy'))"),
               ),
           )
     )
