@@ -36,7 +36,7 @@ stages:
             displayName: Use Python 3.11
 
           - script: |
-              export JAVA_HOME=$(JAVA_HOME_17_X64)
+              export JAVA_HOME=${JAVA_HOME_17_X64}
               pip install -r requirements-dev.txt
               pytest tests -v
             displayName: Run unit tests
