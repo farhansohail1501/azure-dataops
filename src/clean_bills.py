@@ -1,25 +1,27 @@
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-spark = SparkSession.builder.getOrCreate()
+RAW_PATH = "abfss://bronze@stdataopsdevfs01.dfs.core.windows.net/bills_raw.csv"
+TARGET_TABLE = "dbw_dataops_dev.silver.bills_clean"
 
-raw_path = "abfss://bronze@stdataopsdevfs01.dfs.core.windows.net/bills_raw.csv"
-target_table = "dbw_dataops_dev.silver.bills_clean"
 
-df = spark.read.csv(raw_path, header=True)
+def clean_bills(df):
+    return (
+        df.dropDuplicates()
+          .filter(F.col("customer").isNotNull())
+          .filter(F.col("amount").isNotNull())
+          .withColumn("amount", F.col("amount").cast("double"))
+          .withColumn(
+              "bill_date",
+              F.coalesce(
+                  F.expr("try_to_date(bill_date, 'yyyy-MM-dd')"),
+                  F.expr("try_to_date(bill_date, 'MM/dd/yyyy')"),
+              ),
+          )
+    )
 
-clean = (
-    df.dropDuplicates()
-      .filter(F.col("customer").isNotNull())
-      .filter(F.col("amount").isNotNull())
-      .withColumn("amount", F.col("amount").cast("double"))
-      .withColumn(
-          "bill_date",
-          F.coalesce(
-              F.expr("try_to_date(bill_date, 'yyyy-MM-dd')"),
-              F.expr("try_to_date(bill_date, 'MM/dd/yyyy')"),
-          ),
-      )
-)
 
-clean.write.mode("overwrite").saveAsTable(target_table)
+if __name__ == "__main__":
+    spark = SparkSession.builder.getOrCreate()
+    df = spark.read.csv(RAW_PATH, header=True)
+    clean_bills(df).write.mode("overwrite").saveAsTable(TARGET_TABLE)
