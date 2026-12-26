@@ -1,0 +1,22 @@
+bundle:
+  name: dataops-cleaning
+
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://adb-7405607714155975.15.azuredatabricks.net
+
+resources:
+  jobs:
+    clean_bills_job:
+      name: clean-bills-${bundle.target}
+      tasks:
+        - task_key: clean_bills
+          spark_python_task:
+            python_file: ./src/clean_bills.py
+          environment_key: default
+      environments:
+        - environment_key: default
+          spec:
+            client: "1"
