@@ -6,11 +6,14 @@ import pytest
 from pyspark.sql import SparkSession
 from clean_bills import clean_bills
 
-
 @pytest.fixture(scope="session")
 def spark():
-    return SparkSession.builder.master("local[1]").getOrCreate()
-
+    return (
+        SparkSession.builder.master("local[1]")
+        .config("spark.driver.bindAddress", "127.0.0.1")
+        .config("spark.driver.host", "127.0.0.1")
+        .getOrCreate()
+    )
 
 def test_clean_bills(spark):
     rows = [
