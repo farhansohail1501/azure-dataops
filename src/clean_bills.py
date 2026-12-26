@@ -16,8 +16,8 @@ clean = (
       .withColumn(
           "bill_date",
           F.coalesce(
-              F.to_date("bill_date", "yyyy-MM-dd"),
-              F.to_date("bill_date", "MM/dd/yyyy"),
+              F.expr("try_to_date(bill_date, 'yyyy-MM-dd')"),
+              F.expr("try_to_date(bill_date, 'MM/dd/yyyy')"),
           ),
       )
 )
