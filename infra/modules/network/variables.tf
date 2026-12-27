@@ -26,3 +26,8 @@ variable "subnet_prefixes" {
     data = string
   })
 }
+
+variable "tags" {
+  type    = map(string)
+  default = {}
+}

@@ -3,6 +3,8 @@ resource "azurerm_virtual_network" "vnet" {
   location            = var.location
   resource_group_name = var.resource_group_name
   address_space       = [var.address_space]
+  tags                = var.tags
+
 }
 
 resource "azurerm_subnet" "web" {
@@ -30,6 +32,8 @@ resource "azurerm_network_security_group" "web" {
   name                = "nsg-web"
   location            = var.location
   resource_group_name = var.resource_group_name
+  tags                = var.tags
+
 
   security_rule {
     name                       = "allow-https-inbound"
@@ -60,6 +64,8 @@ resource "azurerm_network_security_group" "db" {
   name                = "nsg-db"
   location            = var.location
   resource_group_name = var.resource_group_name
+  tags                = var.tags
+
 
   security_rule {
     name                       = "allow-sql-from-web"

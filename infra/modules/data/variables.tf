@@ -14,3 +14,8 @@ variable "suffix" {
   description = "A few letters to make names unique in Azure"
   type        = string
 }
+
+variable "tags" {
+  type    = map(string)
+  default = {}
+}
