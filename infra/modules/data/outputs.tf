@@ -13,3 +13,11 @@ output "access_connector_id" {
 output "workspace_url" {
   value = azurerm_databricks_workspace.dbw.workspace_url
 }
+
+output "key_vault_id" {
+  value = azurerm_key_vault.kv.id
+}
+
+output "key_vault_uri" {
+  value = azurerm_key_vault.kv.vault_uri
+}
