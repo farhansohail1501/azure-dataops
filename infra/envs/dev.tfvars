@@ -10,3 +10,5 @@ subnet_prefixes = {
 
 deploy_data = true
 suffix      = "fs01"
+
+databricks_app_object_id = "e67be905-1bac-40d4-bc2e-24155d68b6f9"

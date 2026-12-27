@@ -18,3 +18,10 @@ resource "databricks_cluster_policy" "small" {
     }
   })
 }
+
+resource "azurerm_role_assignment" "databricks_kv" {
+  count                = var.deploy_data ? 1 : 0
+  scope                = module.data[0].key_vault_id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = var.databricks_app_object_id
+}
