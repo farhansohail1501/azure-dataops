@@ -30,7 +30,7 @@ resource "azurerm_network_security_group" "web" {
   name                = "nsg-web"
   location            = var.location
   resource_group_name = var.resource_group_name
-  tags = var.tags
+  tags                = var.tags
 
 
   security_rule {
@@ -62,7 +62,7 @@ resource "azurerm_network_security_group" "db" {
   name                = "nsg-db"
   location            = var.location
   resource_group_name = var.resource_group_name
-  tags = var.tags
+  tags                = var.tags
 
 
   security_rule {
