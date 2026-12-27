@@ -27,3 +27,8 @@ variable "suffix" {
   type    = string
   default = ""
 }
+
+variable "databricks_app_object_id" {
+  type    = string
+  default = ""
+}
