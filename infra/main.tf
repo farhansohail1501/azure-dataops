@@ -4,11 +4,20 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
     }
+    databricks = {
+      source  = "databricks/databricks"
+      version = "~> 1.0"
+    }
   }
 }
 
 provider "azurerm" {
   features {}
+}
+
+provider "databricks" {
+  host      = var.deploy_data ? "https://${module.data[0].workspace_url}" : null
+  auth_type = "azure-cli"
 }
 
 data "azurerm_resource_group" "rg" {
