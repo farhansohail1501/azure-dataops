@@ -32,3 +32,8 @@ variable "databricks_app_object_id" {
   type    = string
   default = ""
 }
+
+variable "alert_email" {
+  type    = string
+  default = ""
+}
