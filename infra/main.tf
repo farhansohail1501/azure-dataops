@@ -20,6 +20,14 @@ provider "databricks" {
   auth_type = "azure-cli"
 }
 
+locals {
+  tags = {
+    owner      = "dataops"
+    env        = var.env
+    managed_by = "terraform"
+  }
+}
+
 data "azurerm_resource_group" "rg" {
   name = var.resource_group_name
 }
@@ -32,6 +40,7 @@ module "network" {
   location            = data.azurerm_resource_group.rg.location
   address_space       = var.address_space
   subnet_prefixes     = var.subnet_prefixes
+  tags = local.tags
 }
 
 module "data" {
@@ -41,4 +50,5 @@ module "data" {
   resource_group_name = data.azurerm_resource_group.rg.name
   location            = data.azurerm_resource_group.rg.location
   suffix              = var.suffix
+  tags = local.tags
 }

@@ -7,6 +7,8 @@ resource "azurerm_storage_account" "datalake" {
   account_tier             = "Standard"
   account_replication_type = "LRS"
   is_hns_enabled           = true
+  tags = var.tags
+
 }
 
 resource "azurerm_storage_container" "layers" {
@@ -24,12 +26,16 @@ resource "azurerm_key_vault" "kv" {
   rbac_authorization_enabled = true
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
+  tags = var.tags
+
 }
 
 resource "azurerm_databricks_access_connector" "connector" {
   name                = "ac-dataops-${var.env}"
   resource_group_name = var.resource_group_name
   location            = var.location
+  tags = var.tags
+
 
   identity {
     type = "SystemAssigned"
@@ -48,4 +54,6 @@ resource "azurerm_databricks_workspace" "dbw" {
   location                    = var.location
   sku                         = "premium"
   managed_resource_group_name = "rg-dataops-${var.env}-dbw-managed"
+  tags = var.tags
+
 }
